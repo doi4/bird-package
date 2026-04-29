@@ -1,0 +1,308 @@
+name: Autograding Tests
+'on':
+  - push
+  - workflow_dispatch
+  - repository_dispatch
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: runners-${{ github.repository_owner }}
+    container:
+      image: harbor.cs.calvin.edu/calvincs-public/devcontainer-cs214-autograde:latest
+    if: github.actor != 'github-classroom[bot]'
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # ─── Java ────────────────────────────────────────────────────────────────
+
+      - name: Compile Java
+        id: compile-java
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Compile Java
+          setup-command: javac java/Bird.java java/Duck.java java/Goose.java java/Owl.java java/Birds.java java/BirdsTest.java
+          command: test -f java/Bird.class && test -f java/Duck.class && test -f java/Goose.class && test -f java/Owl.class
+          timeout: 30
+          max-score: 0
+
+      - name: Java - Bird base call
+        id: java-bird
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Java - Bird base call
+          command: java -cp java Birds
+          input: ""
+          expected-output: "Bird says Squaaaaaaawk!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Java - Duck call override
+        id: java-duck
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Java - Duck call override
+          command: java -cp java Birds
+          input: ""
+          expected-output: "Duck says Quack!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Java - Goose call override
+        id: java-goose
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Java - Goose call override
+          command: java -cp java Birds
+          input: ""
+          expected-output: "Goose says Honk!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Java - Owl call override
+        id: java-owl
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Java - Owl call override
+          command: java -cp java Birds
+          input: ""
+          expected-output: "Owl says Whoo-hoo"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Java - Polymorphism (BirdsTest)
+        id: java-polymorphism
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Java - Polymorphism (BirdsTest)
+          command: java -cp java BirdsTest
+          timeout: 10
+          max-score: 5
+
+      # ─── Ada ─────────────────────────────────────────────────────────────────
+
+      - name: Compile Ada
+        id: compile-ada
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Compile Ada
+          setup-command: gnatmake ada/birds.adb -gnata && gnatmake ada/birds_test.adb -gnata
+          command: test -f birds && test -f birds_test
+          timeout: 60
+          max-score: 0
+
+      - name: Ada - Bird base call
+        id: ada-bird
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ada - Bird base call
+          command: ./birds
+          input: ""
+          expected-output: "Bird says Squawwwwwwk!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ada - Duck call override
+        id: ada-duck
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ada - Duck call override
+          command: ./birds
+          input: ""
+          expected-output: "Duck says Quack!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ada - Goose call override
+        id: ada-goose
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ada - Goose call override
+          command: ./birds
+          input: ""
+          expected-output: "Goose says Honk!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ada - Owl call override
+        id: ada-owl
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ada - Owl call override
+          command: ./birds
+          input: ""
+          expected-output: "Owl says Whoo-hoo"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ada - Polymorphism (birds_test)
+        id: ada-polymorphism
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ada - Polymorphism (birds_test)
+          command: ./birds_test
+          timeout: 10
+          max-score: 5
+
+      # ─── Clojure ─────────────────────────────────────────────────────────────
+
+      - name: Clojure - Bird base call
+        id: clojure-bird
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Clojure - Bird base call
+          command: clojure -cp clojure/src -m birds
+          input: ""
+          expected-output: 'Bird says, "Squaaaaawk!"'
+          comparison-method: contains
+          timeout: 30
+          max-score: 5
+
+      - name: Clojure - Duck call override
+        id: clojure-duck
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Clojure - Duck call override
+          command: clojure -cp clojure/src -m birds
+          input: ""
+          expected-output: 'Duck says, "Quack!"'
+          comparison-method: contains
+          timeout: 30
+          max-score: 5
+
+      - name: Clojure - Goose call override
+        id: clojure-goose
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Clojure - Goose call override
+          command: clojure -cp clojure/src -m birds
+          input: ""
+          expected-output: 'Goose says, "Honk!"'
+          comparison-method: contains
+          timeout: 30
+          max-score: 5
+
+      - name: Clojure - Owl call override
+        id: clojure-owl
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Clojure - Owl call override
+          command: clojure -cp clojure/src -m birds
+          input: ""
+          expected-output: 'Owl says, "Whoo-hoo"'
+          comparison-method: contains
+          timeout: 30
+          max-score: 5
+
+      - name: Clojure - Polymorphism (birdsTest)
+        id: clojure-polymorphism
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Clojure - Polymorphism (birdsTest)
+          command: clojure -cp clojure/src -m birdsTest
+          timeout: 30
+          max-score: 5
+
+      # ─── Ruby ────────────────────────────────────────────────────────────────
+
+      - name: Ruby - Bird base call
+        id: ruby-bird
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ruby - Bird base call
+          command: ruby ruby/birds.rb
+          input: ""
+          expected-output: "Bird says Squaaaaaaawk!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ruby - Duck call override
+        id: ruby-duck
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ruby - Duck call override
+          command: ruby ruby/birds.rb
+          input: ""
+          expected-output: "Duck says Quack!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ruby - Goose call override
+        id: ruby-goose
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ruby - Goose call override
+          command: ruby ruby/birds.rb
+          input: ""
+          expected-output: "Goose says Honk!"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ruby - Owl call override
+        id: ruby-owl
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Ruby - Owl call override
+          command: ruby ruby/birds.rb
+          input: ""
+          expected-output: "Owl says Whoo-hoo"
+          comparison-method: contains
+          timeout: 10
+          max-score: 5
+
+      - name: Ruby - Polymorphism (birds_test)
+        id: ruby-polymorphism
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Ruby - Polymorphism (birds_test)
+          command: ruby ruby/birds_test.rb
+          timeout: 10
+          max-score: 5
+
+      # ─── Reporter ────────────────────────────────────────────────────────────
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          COMPILE-JAVA_RESULTS: "${{steps.compile-java.outputs.result}}"
+          JAVA-BIRD_RESULTS: "${{steps.java-bird.outputs.result}}"
+          JAVA-DUCK_RESULTS: "${{steps.java-duck.outputs.result}}"
+          JAVA-GOOSE_RESULTS: "${{steps.java-goose.outputs.result}}"
+          JAVA-OWL_RESULTS: "${{steps.java-owl.outputs.result}}"
+          JAVA-POLYMORPHISM_RESULTS: "${{steps.java-polymorphism.outputs.result}}"
+          COMPILE-ADA_RESULTS: "${{steps.compile-ada.outputs.result}}"
+          ADA-BIRD_RESULTS: "${{steps.ada-bird.outputs.result}}"
+          ADA-DUCK_RESULTS: "${{steps.ada-duck.outputs.result}}"
+          ADA-GOOSE_RESULTS: "${{steps.ada-goose.outputs.result}}"
+          ADA-OWL_RESULTS: "${{steps.ada-owl.outputs.result}}"
+          ADA-POLYMORPHISM_RESULTS: "${{steps.ada-polymorphism.outputs.result}}"
+          CLOJURE-BIRD_RESULTS: "${{steps.clojure-bird.outputs.result}}"
+          CLOJURE-DUCK_RESULTS: "${{steps.clojure-duck.outputs.result}}"
+          CLOJURE-GOOSE_RESULTS: "${{steps.clojure-goose.outputs.result}}"
+          CLOJURE-OWL_RESULTS: "${{steps.clojure-owl.outputs.result}}"
+          CLOJURE-POLYMORPHISM_RESULTS: "${{steps.clojure-polymorphism.outputs.result}}"
+          RUBY-BIRD_RESULTS: "${{steps.ruby-bird.outputs.result}}"
+          RUBY-DUCK_RESULTS: "${{steps.ruby-duck.outputs.result}}"
+          RUBY-GOOSE_RESULTS: "${{steps.ruby-goose.outputs.result}}"
+          RUBY-OWL_RESULTS: "${{steps.ruby-owl.outputs.result}}"
+          RUBY-POLYMORPHISM_RESULTS: "${{steps.ruby-polymorphism.outputs.result}}"
+        with:
+          runners: compile-java,java-bird,java-duck,java-goose,java-owl,java-polymorphism,compile-ada,ada-bird,ada-duck,ada-goose,ada-owl,ada-polymorphism,clojure-bird,clojure-duck,clojure-goose,clojure-owl,clojure-polymorphism,ruby-bird,ruby-duck,ruby-goose,ruby-owl,ruby-polymorphism
